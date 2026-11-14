@@ -1,4 +1,5 @@
 import express, { Application, Request, Response } from "express";
+import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
 import carRoutes from './routes/cars';
@@ -6,6 +7,7 @@ import maintenanceRoutes from './routes/maintenance';
 
 export const app: Application = express();
 
+app.use(cors());
 app.use(express.json());
 
 app.get("/ping", async (_req: Request, res: Response) => {
