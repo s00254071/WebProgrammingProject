@@ -47,15 +47,27 @@ export const MaintenanceModel = model<IMaintenance>('Maintenance', maintenanceSc
  *           example: 85
  */
 export const createMaintenanceZSchema = z.object({
-  carId: z.string().min(1),
-  type: z.enum(['oil change', 'tyres', 'nct', 'brakes', 'repair']),
-  date: z.coerce.date(),
-  cost: z.number().min(0),
+  body: z.object({
+    carId: z.string().min(1),
+    type: z.enum(['oil change', 'tyres', 'nct', 'brakes', 'repair']),
+    date: z.coerce.date(),
+    cost: z.number().min(0),
+  }),
 });
 
 export const updateMaintenanceZSchema = z.object({
-  carId: z.string().min(1),
-  type: z.enum(['oil change', 'tyres', 'nct', 'brakes', 'repair']),
-  date: z.coerce.date(),
-  cost: z.number().min(0),
+  body: z.object({
+    carId: z.string().min(1),
+    type: z.enum(['oil change', 'tyres', 'nct', 'brakes', 'repair']),
+    date: z.coerce.date(),
+    cost: z.number().min(0),
+  }),
+});
+
+export const maintenanceParamsSchema = z.object({
+  params: z.object({
+    id: z
+      .string()
+      .regex(/^[0-9a-fA-F]{24}$/, 'Invalid ObjectId')
+  })
 });

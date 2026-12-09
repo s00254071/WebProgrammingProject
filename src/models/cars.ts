@@ -44,15 +44,27 @@ export const CarModel = model<ICar>('Car', carSchema);
  *           example: 180000
  */
 export const createCarZSchema = z.object({
-  make: z.string().min(1),
-  model: z.string().min(1),
-  year: z.number().min(1950).optional(),
-  mileage: z.number().min(0).optional(),
+  body: z.object({
+    make: z.string().min(1),
+    model: z.string().min(1),
+    year: z.number().min(1950).optional(),
+    mileage: z.number().min(0).optional(),
+  }),
 });
 
 export const updateCarZSchema = z.object({
-  make: z.string().min(1),
-  model: z.string().min(1),
-  year: z.number().min(1950).optional(),
-  mileage: z.number().min(0).optional(),
+  body: z.object({
+    make: z.string().min(1),
+    model: z.string().min(1),
+    year: z.number().min(1950).optional(),
+    mileage: z.number().min(0).optional(),
+  }),
+});
+
+export const carParamsSchema = z.object({
+  params: z.object({
+    id: z
+      .string()
+      .regex(/^[0-9a-fA-F]{24}$/, 'Invalid ObjectId')
+  })
 });

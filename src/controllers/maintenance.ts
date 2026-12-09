@@ -19,12 +19,8 @@ export class MaintenanceController {
    *         description: Internal server error
    */
   getAllMaintenance = async (_req: Request, res: Response): Promise<void> => {
-    try {
       const records = await maintenanceService.getAllMaintenance();
       res.status(200).json(records);
-    } catch (error) {
-      res.status(500).json({ message: 'Error fetching maintenance records', error });
-    }
   };
 
   /**
@@ -49,17 +45,9 @@ export class MaintenanceController {
    *         description: Internal server error
    */
   getMaintenanceById = async (req: Request, res: Response): Promise<void> => {
-    try {
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
       const record = await maintenanceService.getMaintenanceById(id);
-      if (!record) {
-        res.status(404).json({ message: 'Maintenance record not found' });
-        return;
-      }
       res.status(200).json(record);
-    } catch (error) {
-      res.status(500).json({ message: 'Error fetching maintenance record', error });
-    }
   };
 
   /**
@@ -84,12 +72,8 @@ export class MaintenanceController {
    *         description: Internal server error
    */
   createMaintenance = async (req: Request, res: Response): Promise<void> => {
-    try {
       const newRecord = await maintenanceService.createMaintenance(req.body);
       res.status(201).json(newRecord);
-    } catch (error) {
-      res.status(500).json({ message: 'Error inserting into MongoDB', error });
-    }
   };
 
   /**
@@ -122,17 +106,9 @@ export class MaintenanceController {
    *         description: Internal server error
    */
   updateMaintenance = async (req: Request, res: Response): Promise<void> => {
-    try {
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
       const updatedRecord = await maintenanceService.updateMaintenance(id, req.body);
-      if (!updatedRecord) {
-        res.status(404).json({ message: 'Maintenance record not found' });
-        return;
-      }
       res.status(200).json(updatedRecord);
-    } catch (error) {
-      res.status(500).json({ message: 'Error updating maintenance record', error });
-    }
   };
 
   /**
@@ -157,17 +133,9 @@ export class MaintenanceController {
    *         description: Internal server error
    */
   deleteMaintenance = async (req: Request, res: Response): Promise<void> => {
-    try {
       const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
       const deletedRecord = await maintenanceService.deleteMaintenance(id);
-      if (!deletedRecord) {
-        res.status(404).json({ message: 'Maintenance record not found' });
-        return;
-      }
       res.status(200).json(deletedRecord);
-    } catch (error) {
-      res.status(500).json({ message: 'Error deleting maintenance record', error });
-    }
   };
 
 }

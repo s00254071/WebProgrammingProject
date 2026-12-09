@@ -4,6 +4,7 @@ import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
 import carRoutes from './routes/cars';
 import maintenanceRoutes from './routes/maintenance';
+import { errorHandler } from './middleware/error.middleware';
 
 export const app: Application = express();
 
@@ -24,3 +25,5 @@ app.use(
     swaggerUi.serve,
     swaggerUi.setup(swaggerSpec)
 );
+
+app.use(errorHandler);
