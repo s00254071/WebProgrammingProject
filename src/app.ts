@@ -4,6 +4,7 @@ import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger';
 import carRoutes from './routes/cars';
 import maintenanceRoutes from './routes/maintenance';
+import authRoutes from './routes/auth';
 import { errorHandler } from './middleware/error.middleware';
 
 export const app: Application = express();
@@ -19,6 +20,7 @@ app.get("/ping", async (_req: Request, res: Response) => {
 
 app.use('/api/v1/cars', carRoutes);
 app.use('/api/v1/maintenance', maintenanceRoutes);
+app.use('/api/v1/auth', authRoutes);
 
 app.use(
     '/api-docs',

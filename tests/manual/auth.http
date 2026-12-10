@@ -1,0 +1,62 @@
+@endpoint = http://localhost:3000/api/v1
+
+### Register
+POST {{endpoint}}/auth/register HTTP/1.1
+content-type: application/json
+
+{
+    "name": "Mehmet",
+    "email": "mehmet@example.com",
+    "password": "password123"
+}
+
+### Register the same email again (expect 409)
+POST {{endpoint}}/auth/register HTTP/1.1
+content-type: application/json
+
+{
+    "name": "Mehmet",
+    "email": "mehmet@example.com",
+    "password": "password123"
+}
+
+### Login
+# @name login
+POST {{endpoint}}/auth/login HTTP/1.1
+content-type: application/json
+
+{
+    "email": "mehmet@example.com",
+    "password": "password123"
+}
+
+###
+@accessToken = {{login.response.body.token}}
+
+### Who am I, with a token (expect 200)
+GET {{endpoint}}/auth/me HTTP/1.1
+Authorization: Bearer {{accessToken}}
+
+### Who am I, no token (expect 401)
+GET {{endpoint}}/auth/me HTTP/1.1
+
+### Add a car, no token (expect 401)
+POST {{endpoint}}/cars HTTP/1.1
+content-type: application/json
+
+{
+    "make": "Seat",
+    "model": "Leon",
+    "year": 2008
+}
+
+### Add a car, with a token (expect 201)
+POST {{endpoint}}/cars HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+    "make": "Seat",
+    "model": "Leon",
+    "year": 2008
+}
