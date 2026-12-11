@@ -1,13 +1,16 @@
 import argon2 from 'argon2';
 import jwt from 'jsonwebtoken';
-import { mongo } from 'mongoose';
+import crypto from 'node:crypto';
+import { Types, mongo } from 'mongoose';
 import { UserModel } from '../models/users';
+import { RefreshTokenModel } from '../models/refreshToken';
 import { env } from '../config/env';
 import { UnauthorizedError, UserAlreadyExistsError } from '../utils/apperrors';
 
 export interface TokenPayload {
   sub: string;
   email: string;
+  name: string;
 }
 
 export interface PublicUser {
@@ -15,6 +18,13 @@ export interface PublicUser {
   name: string;
   email: string;
 }
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+export const REFRESH_TOKEN_MS = 7 * 24 * 60 * 60 * 1000;
 
 const hashOptions = {
   type: argon2.argon2id,
@@ -49,7 +59,29 @@ export class AuthService {
     return jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] }) as TokenPayload;
   }
 
-  async login(email: string, password: string): Promise<string> {
+  private hashRefreshToken(token: string): string {
+    return crypto.createHash('sha256').update(token).digest('hex');
+  }
+
+  private async issueTokens(user: { _id: Types.ObjectId; email: string; name: string }): Promise<AuthTokens> {
+    const refreshToken = crypto.randomBytes(32).toString('base64url');
+
+    await RefreshTokenModel.create({
+      tokenHash: this.hashRefreshToken(refreshToken),
+      userId: user._id,
+      expiresAt: new Date(Date.now() + REFRESH_TOKEN_MS),
+    });
+
+    const accessToken = this.createToken({
+      sub: user._id.toString(),
+      email: user.email,
+      name: user.name,
+    });
+
+    return { accessToken, refreshToken };
+  }
+
+  async login(email: string, password: string): Promise<AuthTokens> {
     const user = await UserModel.findOne({ email }).select('+passwordHash');
     if (!user) {
       throw new UnauthorizedError("Invalid email or password");
@@ -63,7 +95,26 @@ export class AuthService {
       await user.save();
     }
 
-    return this.createToken({ sub: user._id.toString(), email: user.email });
+    return this.issueTokens(user);
+  }
+
+  async refresh(refreshToken: string): Promise<AuthTokens> {
+    const stored = await RefreshTokenModel.findOneAndDelete({
+      tokenHash: this.hashRefreshToken(refreshToken),
+    });
+
+    if (!stored || stored.expiresAt < new Date()) {
+      throw new UnauthorizedError('Invalid or expired refresh token');
+    }
+
+    const user = await UserModel.findById(stored.userId);
+    if (!user) throw new UnauthorizedError('User not found');
+
+    return this.issueTokens(user);
+  }
+
+  async logout(refreshToken: string): Promise<void> {
+    await RefreshTokenModel.deleteOne({ tokenHash: this.hashRefreshToken(refreshToken) });
   }
 
   async getUserById(id: string): Promise<PublicUser> {

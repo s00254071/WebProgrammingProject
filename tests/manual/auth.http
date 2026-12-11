@@ -20,7 +20,7 @@ content-type: application/json
     "password": "password123"
 }
 
-### Login
+### Login (gives a token and a refreshToken cookie)
 # @name login
 POST {{endpoint}}/auth/login HTTP/1.1
 content-type: application/json
@@ -32,6 +32,7 @@ content-type: application/json
 
 ###
 @accessToken = {{login.response.body.token}}
+@cookieValue = {{login.response.headers.Set-Cookie}}
 
 ### Who am I, with a token (expect 200)
 GET {{endpoint}}/auth/me HTTP/1.1
@@ -60,3 +61,11 @@ Authorization: Bearer {{accessToken}}
     "model": "Leon",
     "year": 2008
 }
+
+### Refresh with the login cookie (expect 200 the first time, 401 the second time)
+POST {{endpoint}}/auth/refresh HTTP/1.1
+Cookie: {{cookieValue}}
+
+### Logout (expect 204)
+POST {{endpoint}}/auth/logout HTTP/1.1
+Cookie: {{cookieValue}}
