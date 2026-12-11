@@ -57,6 +57,8 @@ export class CarController {
    *     summary: Create a new car
    *     tags:
    *       - Cars
+   *     security:
+   *       - bearerAuth: []
    *     requestBody:
    *       required: true
    *       content:
@@ -64,6 +66,8 @@ export class CarController {
    *           schema:
    *             $ref: '#/components/schemas/CreateCarInput'
    *     responses:
+   *       401:
+   *         description: Missing, invalid or expired token
    *       201:
    *         description: Successfully created car
    *       400:
@@ -83,6 +87,8 @@ export class CarController {
    *     summary: Update a car by ID
    *     tags:
    *       - Cars
+   *     security:
+   *       - bearerAuth: []
    *     parameters:
    *       - in: path
    *         name: id
@@ -96,6 +102,8 @@ export class CarController {
    *           schema:
    *             $ref: '#/components/schemas/CreateCarInput'
    *     responses:
+   *       401:
+   *         description: Missing, invalid or expired token
    *       200:
    *         description: Car updated
    *       400:
@@ -118,6 +126,8 @@ export class CarController {
    *     summary: Delete a car by ID
    *     tags:
    *       - Cars
+   *     security:
+   *       - bearerAuth: []
    *     parameters:
    *       - in: path
    *         name: id
@@ -125,6 +135,8 @@ export class CarController {
    *         schema:
    *           type: string
    *     responses:
+   *       401:
+   *         description: Missing, invalid or expired token
    *       200:
    *         description: Car deleted
    *       404:

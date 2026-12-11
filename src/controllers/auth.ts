@@ -84,6 +84,8 @@ export class AuthController {
    *     summary: Get the logged-in user
    *     tags:
    *       - Auth
+   *     security:
+   *       - bearerAuth: []
    *     responses:
    *       200:
    *         description: The user the token belongs to

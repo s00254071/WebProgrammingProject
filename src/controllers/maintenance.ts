@@ -57,6 +57,8 @@ export class MaintenanceController {
    *     summary: Create a new maintenance record
    *     tags:
    *       - Maintenance
+   *     security:
+   *       - bearerAuth: []
    *     requestBody:
    *       required: true
    *       content:
@@ -64,6 +66,8 @@ export class MaintenanceController {
    *           schema:
    *             $ref: '#/components/schemas/CreateMaintenanceInput'
    *     responses:
+   *       401:
+   *         description: Missing, invalid or expired token
    *       201:
    *         description: Successfully created maintenance record
    *       400:
@@ -83,6 +87,8 @@ export class MaintenanceController {
    *     summary: Update a maintenance record by ID
    *     tags:
    *       - Maintenance
+   *     security:
+   *       - bearerAuth: []
    *     parameters:
    *       - in: path
    *         name: id
@@ -96,6 +102,8 @@ export class MaintenanceController {
    *           schema:
    *             $ref: '#/components/schemas/CreateMaintenanceInput'
    *     responses:
+   *       401:
+   *         description: Missing, invalid or expired token
    *       200:
    *         description: Maintenance record updated
    *       400:
@@ -118,6 +126,8 @@ export class MaintenanceController {
    *     summary: Delete a maintenance record by ID
    *     tags:
    *       - Maintenance
+   *     security:
+   *       - bearerAuth: []
    *     parameters:
    *       - in: path
    *         name: id
@@ -125,6 +135,8 @@ export class MaintenanceController {
    *         schema:
    *           type: string
    *     responses:
+   *       401:
+   *         description: Missing, invalid or expired token
    *       200:
    *         description: Maintenance record deleted
    *       404:
